@@ -6,39 +6,31 @@ param()
 
 
 
-$U_Entry = $PSCommandPath
-$U_Lib   = Join-Path -Path $PSScriptRoot -ChildPath 'lib'
-if (-not (Test-Path -Path $U_Lib)) {
-    New-Item -ItemType Directory -Path $U_Lib -Force | Out-Null
+$PathCommand = $PSCommandPath
+$PathLib   = Join-Path -Path $PSScriptRoot -ChildPath 'lib'
+if (-not (Test-Path -Path $PathLib)) {
+    New-Item -ItemType Directory -Path $PathLib -Force | Out-Null
 }
 
 # ==============================================================================
 # 1. LOAD ALL MODULES IN lib
 # ==============================================================================
-Get-ChildItem -Path $U_Lib -Filter '*.ps1' | Sort-Object Name | ForEach-Object {
+Get-ChildItem -Path $PathLib -Filter '*.ps1' | Sort-Object Name | ForEach-Object {
     . $_.FullName
 }
 
 # ==============================================================================
-# 2. CORE HELPERS (u-help & u-reload)
+# 2. CORE HELPERS
 # ==============================================================================
-function u-reload {
-    $files = @($U_Entry) + @(Get-ChildItem -Path $U_Lib -Filter '*.ps1' | Sort-Object Name | ForEach-Object { $_.FullName })
-    foreach ($file in $files) {
-        $code = Get-Content -Path $file -Raw
-        $globalCode = $code -replace '(?m)^function\s+', 'function global:'
-        Invoke-Expression $globalCode
-    }
-}
 
 function u-help {
     Write-Host "NOTE: All '/' commands also work with 'u-' instead of '/'." -ForegroundColor DarkGray
     Write-Host "Built-in Bash aliases (also have '/' & 'u-' versions): ls, cat, cp, mv, rm, pwd, clear, man, echo`n" -ForegroundColor DarkGray
 
-    $files = @($U_Entry) + @(Get-ChildItem -Path $U_Lib -Filter '*.ps1' | Sort-Object Name | ForEach-Object { $_.FullName })
+    $files = @($PathCommand) + @(Get-ChildItem -Path $PathLib -Filter '*.ps1' | Sort-Object Name | ForEach-Object { $_.FullName })
     foreach ($file in $files) {
         Get-Content -Path $file | ForEach-Object {
-            if ($_ -match '^function\s+(\S+)(.*?)\s*\{') {
+            if ($_ -match '^function\s+([^\s({]+)') {
                 $fn = $matches[1]
                 $argsPart = $matches[2]
                 $slashName = if ($fn -like 'u-*') { $fn -replace '^u-', '/' } else { "/$fn" }
@@ -51,7 +43,7 @@ function u-help {
 # ==============================================================================
 # 3. AUTO-ALIAS ENGINE (Scans index.ps1 + all lib/*.ps1 files)
 # ==============================================================================
-$allFiles = @($U_Entry) + @(Get-ChildItem -Path $U_Lib -Filter '*.ps1' | Sort-Object Name | ForEach-Object { $_.FullName })
+$allFiles = @($PathCommand) + @(Get-ChildItem -Path $PathLib -Filter '*.ps1' | Sort-Object Name | ForEach-Object { $_.FullName })
 foreach ($file in $allFiles) {
     Get-Content -Path $file | ForEach-Object {
         if ($_ -match '^function\s+(\S+)') {

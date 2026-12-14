@@ -9,16 +9,20 @@ function u-unstage ($file) {
 }
 
 # Undo the last commit while keeping changes in your working directory
-function u-undo {
+function u-undo-commit {
     git reset --soft HEAD~1
 }
 
 # Compact Git status
-function u-status {
+function u-gatus {
     git status -sb
 }
 
+function u-gadd {
+    git add
+}
+
 # Clean one-line commit history
-function u-log ($count = 10) {
+function u-glog ($count = 10) {
     git log -n $count --oneline --decorate
 }
