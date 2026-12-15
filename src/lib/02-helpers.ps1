@@ -1,3 +1,7 @@
+#!/usr/bin/env pwsh
+
+
+
 # Suppress for the entire file:
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseApprovedVerbs', '')]
 param()
@@ -21,4 +25,15 @@ function u-find ($pattern, $path, [switch]$All) {
 
     Get-ChildItem -Path $targets -Recurse -Filter "*$pattern*" -File -ErrorAction SilentlyContinue |
             Select-Object -ExpandProperty FullName
+}
+
+function u-find-process {
+    param(
+        [Parameter(Mandatory=$true, Position=0)]
+        [string]$Query
+    )
+
+    Get-CimInstance Win32_Process | Where-Object {
+        $_.Name -like "*$Query*" -or $_.CommandLine -like "*$Query*"
+    } | Select-Object ProcessId, Name, CommandLine | Format-Table -AutoSize -Wrap
 }
