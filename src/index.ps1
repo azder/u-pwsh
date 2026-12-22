@@ -23,20 +23,20 @@ $PathAllFiles = @($PathCommand) + @($PathLibFiles | ForEach-Object { $_.FullName
 
 
 # auto-alias (scans index.ps1 + all lib/*.ps1 files)
-foreach ( $file in $PathAllFiles ) {
-    Get-Content -Path $file | ForEach-Object {
-        if ( $_ -match '^function\s+([^\s({]+)' ) {
-            $fn = $matches[1]
-            if ( $fn -like 'u-*' ) {
-                Set-Alias -Name ($fn -replace '^u-', '/') -Value $fn -Scope Global
-            }
-            else {
-                Set-Alias -Name "/$fn" -Value $fn -Scope Global
-                Set-Alias -Name "u-$fn" -Value $fn -Scope Global
-            }
+foreach ( $scriptFile in $PathAllFiles ) {
+    $astTree = [System.Management.Automation.Language.Parser]::ParseFile( $scriptFile, [ref]$null, [ref]$null )
+    $astTree.FindAll( { $args[0] -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true ) | ForEach-Object {
+        $funcName = $_.Name
+        if ( $funcName -like 'u-*' ) {
+            Set-Alias -Name ($funcName -replace '^u-', '/') -Value $funcName -Scope Global
+        }
+        else {
+            Set-Alias -Name "/$funcName" -Value $funcName -Scope Global
+            Set-Alias -Name "u-$funcName" -Value $funcName -Scope Global
         }
     }
 }
+
 
 @('ls', 'cat', 'cp', 'mv', 'rm', 'pwd', 'clear', 'man', 'echo') | ForEach-Object {
     Set-Alias -Name "/$_" -Value $_ -Scope Global
