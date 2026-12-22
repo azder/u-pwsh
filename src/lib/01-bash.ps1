@@ -18,11 +18,6 @@ function touch( $file ) {
     else { New-Item -ItemType File -Path $file | Out-Null }
 }
 
-function grep( $regex, $dir ) {
-    if ( $dir ) { Get-ChildItem $dir -Recurse | Select-String $regex }
-    else { $input | Select-String $regex }
-}
-
 function tail( $file, [switch]$f ) {
     if ( $f ) { Get-Content $file -Tail 10 -Wait }
     else { Get-Content $file -Tail 10 }
@@ -31,3 +26,29 @@ function tail( $file, [switch]$f ) {
 function head( $file ) { Get-Content $file -Head 10 }
 function export( $name, $value ) { Set-Item -Force -Path "env:$name" -Value $value }
 
+
+function grep {
+    param(
+        [Parameter(Mandatory, Position = 0)]
+        [string]$regex,
+
+        [Parameter(Position = 1)]
+        [string]$path,
+
+        [Parameter(ValueFromPipeline)]
+        $InputObject
+    )
+
+    process {
+        if ($path) {
+            if (Test-Path -Path $path -PathType Container) {
+                Get-ChildItem -Path $path -Recurse -File | Select-String -Pattern $regex
+            } else {
+                Select-String -Path $path -Pattern $regex
+            }
+        }
+        elseif ($null -ne $InputObject) {
+            $InputObject | Select-String -Pattern $regex
+        }
+    }
+}
