@@ -37,3 +37,5 @@ function u-find-process {
         $_.Name -like "*$Query*" -or $_.CommandLine -like "*$Query*"
     } | Select-Object ProcessId, Name, CommandLine | Format-Table -AutoSize -Wrap
 }
+
+

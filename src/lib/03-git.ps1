@@ -25,11 +25,17 @@ function u-glog { param( $count = 10 ) git log -n $count --oneline --decorate }
 function u-swap { git switch @args }
 function u-switchback { git switch - }
 function u-checkout { git checkout @args }
+<#
+.SYNOPSIS
+Create a new git worktree in a sibling folder
+#>
 function u-sidetree { git worktree add "../$( $args -join ' ' )" }
+
+# git branch $branch $base
 function u-fork { param( [Parameter( Mandatory )]$base, [Parameter( Mandatory )]$branch ) git branch $branch $base }
 
 # --- Staging & Committing ---
-function u-gadd { if ( $args.Count -gt 0 ) { git add @args } else { git add . }; u-gatus }
+function u-gadd { <#git add [.|@args]#> if ( $args.Count -gt 0 ) { git add @args } else { git add . }; u-gatus }
 function u-commit { git commit @args }
 function u-undo-commit { git reset --soft HEAD~1 }
 function u-amend { git commit --amend @args }
