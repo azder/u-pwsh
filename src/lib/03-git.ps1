@@ -7,15 +7,6 @@
 param()
 
 
-# Unstage specific file, or unstage everything if no file is given
-function u-unstage( $file ) {
-    if ( $file ) { git restore --staged $file }
-    else { git restore --staged . }
-}
-
-# Undo the last commit while keeping changes in your working directory
-function u-undo-commit { git reset --soft HEAD~1 }
-function u-gatus { git status -sb }
 
 
 # --- Inspection ---
@@ -40,6 +31,7 @@ function u-fork { param( [Parameter( Mandatory )]$base, [Parameter( Mandatory )]
 # --- Staging & Committing ---
 function u-gadd { if ( $args.Count -gt 0 ) { git add @args } else { git add . }; u-gatus }
 function u-commit { git commit @args }
+function u-undo-commit { git reset --soft HEAD~1 }
 function u-amend { git commit --amend @args }
 function u-blend { git commit --amend --no-edit @args; u-gatus }
 
